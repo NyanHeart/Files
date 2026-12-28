@@ -237,7 +237,9 @@ namespace Files.App.Utils.Git
 				{
 					try
 					{
-						LibGit2Sharp.Commands.Pull(repository, signature, pullOptions);
+						var mergeResult = LibGit2Sharp.Commands.Pull(repository, signature, pullOptions);
+						if (mergeResult.Status is not (MergeStatus.UpToDate or MergeStatus.FastForward or MergeStatus.NonFastForward))
+							return (GitOperationResult.GenericError, Strings.GitMergeConflictsError.GetLocalizedResource());
 					}
 					catch (CheckoutConflictException ex)
 					{
